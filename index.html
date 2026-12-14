@@ -1246,13 +1246,32 @@ function buildSeryangji(){const a=L.myeongok;a.beaconH=17;site(a,(g,c)=>{const w
 
 /* ===== 담양 명소 ===== */
 /* 대나무 숲: 줄기와 잎 뭉치를 인스턴스로 심는다. pts=[[x,y,z,h]] (그룹 기준 좌표) */
-function bambooIM(g,pts){const n=pts.length,D=new THREE.Object3D();
- const stem=new THREE.InstancedMesh(new THREE.CylinderGeometry(.09,.13,1,5),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.7}),n),
-  leaf=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.85,flatShading:true}),n*2),
-  SC=[0x6f9a3a,0x5f8a34,0x7fa84a,0x8fae4a],LC=SEASON==='winter'?[0x6f8a4a,0x5f7a3f,0x7f9a52]:[0x4f8a3a,0x5f9a3f,0x3f7a35,0x6faa4a];
- pts.forEach(([x,y,z,h],i)=>{D.position.set(x,y+h/2,z);D.rotation.set(rr(-.05,.05),0,rr(-.05,.05));D.scale.set(1,h,1);D.updateMatrix();stem.setMatrixAt(i,D.matrix);stem.setColorAt(i,tC.set(SC[i%4]));
-  for(let k=0;k<2;k++){D.position.set(x+rr(-.5,.5),y+h*(k?.72:.9),z+rr(-.5,.5));D.rotation.set(0,rnd()*6,0);const s=rr(.9,1.4)*(k?1.2:.9);D.scale.set(s,s*1.5,s);D.updateMatrix();leaf.setMatrixAt(i*2+k,D.matrix);leaf.setColorAt(i*2+k,tC.set(LC[(i+k)%LC.length]))}});
- [stem,leaf].forEach(m=>{m.userData.keep=1;m.castShadow=true;g.add(m)})}
+function bambooIM(g,pts){
+ /* 대나무 한 그루: 마디가 있는 줄기, 마디마다 번갈아 나는 잔가지, 가지 끝에 처지는 가는 댓잎, 꼭대기 잎 다발 */
+ const R=new THREE.Object3D(),Q=new THREE.Object3D(),MX=new THREE.Matrix4(),UP=new THREE.Vector3(0,1,0),V=new THREE.Vector3(),E=new THREE.Euler(0,0,0,'YZX'),
+  NL=MOBILE?3:5,TL=MOBILE?4:6,S=[],N=[],T=[],Lf=[];
+ const SC=[0x6f9a3a,0x5f8a34,0x7fa84a,0x8fae4a,0x9aa84e],LC=SEASON==='winter'?[0x6f8a4a,0x5f7a3f,0x7f9a52,0x88a05a]:[0x4f8a3a,0x5f9a3f,0x3f7a35,0x6faa4a,0x78b050];
+ const put=(arr,p,q,s,c)=>{Q.position.copy(p);Q.quaternion.copy(q);Q.scale.copy(s);Q.updateMatrix();arr.push([new THREE.Matrix4().multiplyMatrices(R.matrix,Q.matrix),c])};
+ const qa=new THREE.Quaternion(),one=new THREE.Vector3(),pos=new THREE.Vector3();
+ const leaf=(tip,yaw,pitch,s,c)=>{E.set(rr(-.5,.5),-yaw,pitch);qa.setFromEuler(E);put(Lf,tip,qa,one.set(s,s,s*rr(.9,1.2)),c)};
+ pts.forEach(([x,y,z,h],i)=>{
+  R.position.set(x,y,z);R.rotation.set(rr(-.06,.06),rnd()*6.3,rr(-.06,.06));R.updateMatrix();
+  const r=rr(.08,.12)*(h/9),old=rnd()<.12,sc=old?0xa8a85a:SC[i%SC.length];
+  qa.identity();put(S,pos.set(0,h/2,0),qa,one.set(r/.1,h,r/.1),sc);
+  const seg=rr(.85,1.15);let side=rnd()*6.3,k=0;
+  for(let t=seg*.7;t<h-.4;t+=seg*(t<1.5?.75:1),k++){const tr=r*(1-.35*t/h);qa.identity();put(N,pos.set(0,t,0),qa,one.set(tr*1.16,1,tr*1.16),old?0xc9c08a:0xb7c98a);
+   if(t>h*.42){side+=Math.PI+rr(-.5,.5);const th=rr(.5,.9),L=rr(.7,1.2)*(1.1-t/h*.5),d=V.set(Math.cos(side)*Math.cos(th),Math.sin(th),Math.sin(side)*Math.cos(th));
+    qa.setFromUnitVectors(UP,d);put(T,pos.set(0,t,0),qa,one.set(1,L,1),old?0x9a9a5a:0x6a8a3a);
+    const tip=new THREE.Vector3(0,t,0).addScaledVector(d,L),mid=new THREE.Vector3(0,t,0).addScaledVector(d,L*.55);
+    for(let j=0;j<NL;j++)leaf(j<2?mid:tip,side+rr(-1.3,1.3),rr(-.75,.05),rr(.8,1.25),LC[(i+j+k)%LC.length])}}
+  const top=new THREE.Vector3(0,h-.05,0);for(let j=0;j<TL;j++)leaf(top,j/TL*6.3+rr(-.3,.3),rr(-1.1,.1),rr(.9,1.4),LC[(i+j)%LC.length])});
+ const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0, .3,.02,.07, .3,.02,-.07, .66,-.06,.055, .66,-.06,-.055, 1,-.2,0],3));lg.setIndex([0,1,2, 1,3,4, 1,4,2, 3,5,4]);lg.computeVertexNormals();
+ const tg=new THREE.CylinderGeometry(.012,.022,1,4);tg.translate(0,.5,0);
+ const mk=(geo,mat,arr)=>{const m=new THREE.InstancedMesh(geo,mat,arr.length);arr.forEach(([mx,c],k)=>{m.setMatrixAt(k,mx);m.setColorAt(k,tC.set(c))});m.userData.keep=1;m.castShadow=true;g.add(m);return m};
+ mk(new THREE.CylinderGeometry(.075,.1,1,8),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.45}),S);
+ mk(new THREE.CylinderGeometry(1,1,.07,8),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.6}),N).castShadow=false;
+ mk(tg,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.8}),T);
+ mk(lg,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.7,side:THREE.DoubleSide}),Lf)}
 /* 이야기 안내판 (명소 안쪽 작은 이야기) */
 function infoPost(a,g,c,o,x,z,ry=0){const y=c.gy(x,z),sg=signPlane([[o.t,o.t.length>6?58:84,'#fff6e4'],[o.s2||o.b||'',32,'#ffe2a8']],2.6,1),pb=new THREE.Group();pb.add(cyl(.09,.1,2,M(0x6b4a2b),0,1,0,6));sg.position.set(0,2,.08);pb.add(sg);pb.position.set(x,y,z);pb.rotation.y=ry;g.add(pb);c.col(x,z,.5);
  const[X,Z]=a.w(x+Math.sin(ry)*1.7,z+Math.cos(ry)*1.7);addSpot({x:X,z:Z,r:2.4,label:o.t+' 이야기',fn:()=>openInfo(o),color:0xe6d6a8})}
