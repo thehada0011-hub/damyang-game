@@ -113,7 +113,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset
     <button class="pill" id="timeBtn">낮</button>
     <button class="pill" id="wxBtn">맑음</button>
     <button class="pill" id="coinBtn">엽전 <b id="coinN">100</b></button>
-    <span class="where" id="where">담양 장터</span>
+    <span class="where" id="where">담양 죽물시장</span>
   </div>
   <div class="joy" id="joy" hidden aria-label="이동 조이스틱"><i></i></div>
   <div id="fishHud" hidden><div id="fhm"></div><div id="fhg" hidden><div class="fbar"><i></i><b id="fht"></b></div><div class="fprog"><i id="fhp"></i></div></div><div class="frow"><span id="fhd"></span><button id="fhq">낚시 그만하기</button></div></div>
@@ -169,6 +169,10 @@ const COUNTY={id:'damyang',name:'담양군',title:'담양 나들이',
    items:[{n:'담양 쌀 10kg',d:'가을에 수확한 햅쌀',p:36000,ic:'sack',c:'#f1ead8',url:''},{n:'죽순 500g',d:'봄에 캔 담양 죽순',p:12000,ic:'leaf',c:'#d9c98a',url:''},{n:'잡곡 모둠 2kg',d:'찰보리, 현미, 콩',p:15000,ic:'sack',c:'#c9a06a',url:''}]},
   {id:'farm',type:'info',name:'담양 농특산물 안내소',sign:'담양 특산물',color:0xe08a2a,intro:'담양군 농특산물 온라인 판매처를 소개할 자리예요. 공식 쇼핑몰 주소를 받으면 연결해요.',
    items:[{n:'담양 농특산물 둘러보기',d:'군 농특산물 판매처 (연결 준비 중)',p:0,ic:'box',c:'#e9a04a',url:''}]},
+  {id:'basket',type:'craft',name:'대바구니 가게',sign:'대바구니',color:0x9a8a3a,intro:'옛 담양 죽물시장처럼 대바구니와 채반을 쌓아 놓고 파는 가게예요. 함께할 죽공예 장인이나 조합이 정해지면 실제 상품으로 바꿔요. 상품과 가격은 예시예요.',
+   items:[{n:'대나무 채반',d:'나물, 고추 말릴 때 쓰는 채반 (예시)',p:15000,ic:'box',c:'#d9c27a',url:''},{n:'대바구니 (중)',d:'손으로 엮은 바구니 (예시)',p:28000,ic:'box',c:'#c9a85a',url:''},{n:'대나무 소쿠리',d:'과일, 채소 담기 (예시)',p:18000,ic:'box',c:'#bfa060',url:''}]},
+  {id:'jukmul',type:'craft',name:'죽물 생활용품',sign:'죽물 생활용품',color:0x4f7a3a,intro:'부채, 죽부인, 참빗 같은 대나무 생활용품 자리예요. 상품과 가격은 예시예요.',
+   items:[{n:'대나무 부채',d:'여름 손부채 (예시)',p:12000,ic:'box',c:'#e0c98a',url:''},{n:'죽부인',d:'여름밤 시원한 대나무 베개 (예시)',p:35000,ic:'box',c:'#c9b06a',url:''},{n:'참빗',d:'대나무로 만든 빗 (예시)',p:20000,ic:'box',c:'#b8955a',url:''}]},
   {id:'mongle',type:'dessert',real:1,name:'몽글당',sign:'몽글당',color:0xe8859a,intro:'디저트를 직접 개발하고 국내 제조업체와 함께 만드는 몽글당이에요. 디저트와 음료를 팔아요.',items:[{n:'논산딸기호떡 100g 10개입',d:'몽글당 대표 디저트',p:15500,ic:'box',c:'#e8859a',url:'https://mongledang.com/'},{n:'몽글당 전체 상품 보기',d:'디저트와 음료를 한곳에서',p:0,ic:'box',c:'#f6c9a8',url:'https://mongledang.com/'}]},
   {id:'e2',type:'empty',name:'빈 가판대',sign:'입점 모집 중',color:0x9a9488,intro:'함께할 담양 농가와 가게를 기다리고 있어요.',items:[]}
  ],
@@ -189,7 +193,7 @@ const COUNTY={id:'damyang',name:'담양군',title:'담양 나들이',
  ],
  next:['화순군','나주시','곡성군','보성군','장흥군']
 };
-const TYPE={dessert:['디저트',''],store:['가게','b'],farm:['농가','g'],shop:['매점','b'],coop:['식자재 조합',''],info:['안내','o'],empty:['모집 중','o']};
+const TYPE={dessert:['디저트',''],store:['가게','b'],farm:['농가','g'],shop:['매점','b'],craft:['죽공예','g'],coop:['식자재 조합',''],info:['안내','o'],empty:['모집 중','o']};
 
 /* ---------- 작은 도구들 ---------- */
 const $=s=>document.querySelector(s);
@@ -271,6 +275,8 @@ const slUV=(x,z)=>{const dx=x-SL.x,dz=z-SL.z;return[dx*SL.dx+dz*SL.dz,dz*SL.dx-d
 /* 담양호 용마루길: 호수 서쪽 물가를 따라 걷는 데크 산책길 */
 const WALK_J=PATHS.length;addPath([edge(L.damyangho,-115,-370),[-115,-372,2.4],[-125,-402,2.8],[-118,-432,3.2],[-95,-455,3.6]]);
 /* 딸기 농장: 가장 가까운 길에서 들길을 낸다 */
+/* 국수거리: 담양천 남쪽 둑길 */
+const NOOD={x:14,z:-63};addPath([[-15,-70,0],[42,-70,0]]);flats.push({x:-4,z:-62,r:8,h:0},{x:13,z:-62,r:8,h:0},{x:30,z:-62,r:8,h:0});
 const LET={x:-152,z:-251,h:10.5};[LET].forEach(F=>{flats.push({x:F.x,z:F.z,r:F.r||21,h:F.h});let b=null,bd=1e9;for(const p of PATHS)for(const q of p){const d=Math.hypot(q.x-F.x,q.z-F.z);if(d<bd){bd=d;b=q}}const dx=b.x-F.x,dz=b.z-F.z,l=Math.hypot(dx,dz);F.dx=dx/l;F.dz=dz/l;F.ry=Math.atan2(dx,dz);addPath([[b.x,b.z,b.h],[F.x+dx*.6,F.z+dz*.6,(b.h+F.h)/2],[F.x+F.dx*18,F.z+F.dz*18,F.h]])});
 const onDeck=(x,z)=>{const[lx,lz]=L.myeongok.l(x,z);return Math.abs(lx)<2.55&&lz<-14.7&&lz>-23.1?L.myeongok.h+.34+(lz+15)*.04:null};
 /* 금성산성: 능선 안쪽 봉우리 */
@@ -769,7 +775,7 @@ function buildHalls(){const F=HALL,g=new THREE.Group(),y0=gh(F.x,F.z);g.position
  crowd([[...F.w(-8,6),F.ry+2.2,81,0],[...F.w(7,-4),F.ry+.4,82,0],[...F.w(12,10),F.ry-2,83,0],[...F.w(-14,-4),F.ry+.8,84,0]]);
  {const[x,z]=F.w(0,0);beacon('상생 판매관',x,y0+20,z)}}
 /* ---- 장터 안 '가볼만한 곳' 안내판 ---- */
-const SEE={t:'담양 가볼만한 곳',b:'안내',s:'누르면 그곳으로 바로 가요',pay:1,l:['<b>죽녹원</b> · 담양 10경 첫째, 성인산 대숲 정원','<b>관방제림</b> · 담양천 둑을 따라 선 300년 아름드리 숲','<b>메타프로방스 카페거리</b> · 메타세쿼이아길 옆 카페 거리','<b>담양 장터</b> · 지금 계신 이 장터예요. 농가와 조합 좌판을 둘러보세요','<b>골목상권</b> · 장터 남쪽 가게 거리의 동네 가게들','<b>협동조합 상생 판매관</b> · 특산품, 공동구매, 협회 · 지자체 네트워크'],go:[['juknok','죽녹원'],['gwanbang','관방제림'],['suman','메타프로방스 카페거리'],['market','담양 장터'],['shops','골목상권'],['halls','상생 판매관']]};
+const SEE={t:'담양 가볼만한 곳',b:'안내',s:'누르면 그곳으로 바로 가요',pay:1,l:['<b>죽녹원</b> · 담양 10경 첫째, 성인산 대숲 정원','<b>관방제림</b> · 담양천 둑을 따라 선 300년 아름드리 숲','<b>메타프로방스 카페거리</b> · 메타세쿼이아길 옆 카페 거리','<b>담양 죽물시장</b> · 지금 계신 이 장터예요. 농가와 조합 좌판을 둘러보세요','<b>골목상권</b> · 장터 남쪽 가게 거리의 동네 가게들','<b>협동조합 상생 판매관</b> · 특산품, 공동구매, 협회 · 지자체 네트워크'],go:[['juknok','죽녹원'],['gwanbang','관방제림'],['suman','메타프로방스 카페거리'],['market','담양 죽물시장'],['shops','골목상권'],['halls','상생 판매관']]};
 function buildSee(){const g=new THREE.Group(),dk=M(0x4a3626),x=-6.5,z=39;const sg=signPlane([['담양 가볼만한 곳',58,'#fff6e4'],['죽녹원 · 관방제림 · 메타프로방스 · 골목상권',26,'#ffe9c0'],['지역사랑상품권 · 지역화폐 · 온누리상품권 · 적립카드 사용 가능',20,'#fff6e4']],5.4,2.2,['#3d6fb6','#2a4f8a'],'#3a2a1c');sg.position.set(0,2.5,.1);g.add(sg,box(.22,2.6,.22,dk,-2.5,1.3,0),box(.22,2.6,.22,dk,2.5,1.3,0),box(5.8,2.5,.14,dk,0,2.5,0),box(6.2,.25,.7,M(0x3f4a5a),0,3.9,0));g.position.set(x,gh(x,z),z);scene.add(bake(g));col(x-2.5,z,.5);col(x+2.5,z,.5);addSpot({x,z:z+2.6,r:3,label:'가볼만한 곳 보기',fn:()=>openInfo(SEE),color:0xa0d0ff})}
 /* ---- 날씨: 맑음 · 비 · 바람 · 눈 (저절로 바뀌고, 위 버튼으로도 바꿀 수 있다) ---- */
 function setWx(i,manual,live){WX.i=i;WX.man=!!manual;WX.next=manual?300:110+Math.random()*130;$('#wxBtn').textContent=live&&WX.live?`담양 ${WX.names[i]} ${WX.live.t}°`:WX.names[i];toast(live&&WX.live?`지금 담양 날씨예요: ${WX.names[i]}, ${WX.live.t}°C`:['날이 갰어요. 맑은 하늘이에요','비가 내리기 시작해요','바람이 세게 불어요. 낙엽이 날려요','눈이 내려요. 대숲이 하얗게 변해요'][i],2800)}
@@ -978,9 +984,8 @@ function buildMarket(){const g=new THREE.Group();
   for(let r=1;r<=12;r++){const n=r*8,R0=(r-1)*21.3,R1=r*21.3;for(let i=0;i<n;i++){const a0=i/n*6.283+r*.2,a1=(i+1)/n*6.283+r*.2;x.fillStyle=['#dccba6','#cfbd96','#e4d6b4','#c9b68e'][(i*7+r*3)%4];x.beginPath();x.arc(0,0,R1-1,a0+.012,a1-.012);x.arc(0,0,R0+1,a1-.012,a0+.012,true);x.fill()}}
   x.strokeStyle='#c8452c';x.lineWidth=5;x.beginPath();x.arc(0,0,60,0,6.3);x.stroke();
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;const p=new THREE.Mesh(new THREE.CircleGeometry(34,56).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:t,roughness:1,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));p.position.y=.05;p.receiveShadow=true;p.userData.keep=1;g.add(p)}
- /* 당산나무 */
- /* 장터 당산 은행나무 */
- {const bk=M(0x7a6248,true),Y=[0xf2c531,0xe8b422,0xf6d85a,0xedbd2a];
+ /* 장터 당산 푸조나무 (관방제림 둑길의 오래된 푸조나무를 닮게) */
+ {const bk=M(0x6f6658,true),Y=SEASON==='autumn'?[0xc9a03a,0xb8862e,0xd8b04a,0xa8902e]:SEASON==='winter'?[0x7f8a5a,0x6f7a4a,0x8a8f62,0x66704a]:[0x4f8a3a,0x5f9a42,0x3f7a35,0x6aa44a];
   g.add(mesh(rough(new THREE.CylinderGeometry(1.25,2.3,8,11,5),.22,.8,3),bk,0,4,0));
   [[-.9,.5,1.6],[1,.3,1.3],[.2,-1,1.5],[-.4,1,1.2]].forEach(([x,z,k],i)=>g.add(tube([x*.8,6.5,z*.8],[x*2.6,11.5+k,z*2.6],.42,bk,7)));
   for(let i=0;i<7;i++){const a=i*.9+.3,r=2.3+(i%3)*.25,h=2.2+(i*7%5)*.5;g.add(tube([Math.cos(a)*r,0,Math.sin(a)*r],[Math.cos(a)*(r+.3),h,Math.sin(a)*(r+.3)],.13,bk,5));g.add(rock(.75,i+40,M(Y[i%4],true),Math.cos(a)*(r+.3),h+.3,Math.sin(a)*(r+.3),1,.9,1))}
@@ -988,10 +993,32 @@ function buildMarket(){const g=new THREE.Group();
   for(let i=0;i<90;i++){const a=i*2.4,r=3.6+(i*13%50)/9,l=box(.34,.02,.3,M(Y[i%4]),Math.cos(a)*r,.07+(i%3)*.004,Math.sin(a)*r);l.rotation.y=i;g.add(l)}
   g.add(mesh(new THREE.TorusGeometry(3.3,.5,6,22),M(0xa8a196,true),0,.4,0).rotateX(Math.PI/2));col(0,0,3.9);
   g.add(mesh(new THREE.TorusGeometry(1.95,.07,5,20),M(0xe8dcc0),0,3.1,0).rotateX(Math.PI/2));for(let i=0;i<12;i++){const a=i*Math.PI/6,f=box(.12,.5,.03,M([0xd3301f,0x3d6fb6,0xf2d06a,0xf6f0e0,0x2f8a4a][i%5]),Math.sin(a)*2,2.82,Math.cos(a)*2);f.rotation.y=a;g.add(f)}
-  g.add(box(.14,1.5,.14,M(0x6b4a2b),-.9,.75,4.7),box(.14,1.5,.14,M(0x6b4a2b),.9,.75,4.7));const sg=signPlane([['당산 은행나무',64,'#fff6e4'],['소원등을 달아요',40,'#f6d85a']],2.4,1,['#6b4a2b','#4a3220'],'#2b1d12');sg.position.set(0,1.45,4.78);g.add(sg);col(0,4.7,1);
+  g.add(box(.14,1.5,.14,M(0x6b4a2b),-.9,.75,4.7),box(.14,1.5,.14,M(0x6b4a2b),.9,.75,4.7));const sg=signPlane([['당산 푸조나무',64,'#fff6e4'],['소원등을 달아요',40,'#f6d85a']],2.4,1,['#6b4a2b','#4a3220'],'#2b1d12');sg.position.set(0,1.45,4.78);g.add(sg);col(0,4.7,1);
   g.add(box(1.8,.1,1,M(0x9a6a3a),4.8,.9,4.8),box(.9,.02,.6,M(0xfffaf1),4.6,.96,4.8),cyl(.03,.03,.5,M(0x2b1d12),5.35,.98,4.8,5).rotateZ(1.3),cyl(.12,.1,.14,M(0x3a3a40),5.45,1.02,4.5,8));[[-.75,-.4],[.75,-.4],[-.75,.4],[.75,.4]].forEach(([a,b])=>g.add(box(.1,.9,.1,M(0x6b4a2b),4.8+a,.45,4.8+b)));col(4.8,4.8,1.1);
   addSpot({x:5.7,z:6.3,r:2.1,label:'소원 적어 등 달기',fn:openWish,color:0xffc070});buildWish();
-  addSpot({x:0,z:6.6,r:2.2,label:'은행나무 이야기 듣기',fn:openTree,color:0xf6d85a})}
+  addSpot({x:0,z:6.6,r:2.2,label:'푸조나무 이야기 듣기',fn:openTree,color:0xf6d85a})}
+ /* 죽물시장: 대나무 물건 더미 */
+ {const wc=document.createElement('canvas');wc.width=wc.height=64;const wx=wc.getContext('2d');wx.fillStyle='#c9a862';wx.fillRect(0,0,64,64);for(let i=0;i<8;i++)for(let j=0;j<8;j++){wx.fillStyle=(i+j)%2?'#dcc07a':'#a98a4a';if((i+j)%2)wx.fillRect(i*8+1,j*8,6,8);else wx.fillRect(i*8,j*8+1,8,6)}
+  const wt=new THREE.CanvasTexture(wc);wt.wrapS=wt.wrapT=THREE.RepeatWrapping;wt.repeat.set(4,2);wt.colorSpace=THREE.SRGBColorSpace;
+  const WV=new THREE.MeshStandardMaterial({map:wt,roughness:.9,side:THREE.DoubleSide}),WV2=new THREE.MeshStandardMaterial({map:wt,color:0xd8c08a,roughness:.9,side:THREE.DoubleSide}),rim=M(0x8a6a3a),
+   pole=[M(0x8fae4a),M(0xb9b060),M(0x7f9a42),M(0xc9b878)];
+  const basket=(o,x,y,z,r,h,m)=>{o.add(mesh(new THREE.CylinderGeometry(r,r*.78,h,16,1,true),m||WV,x,y+h/2,z));o.add(mesh(new THREE.CircleGeometry(r*.78,16).rotateX(-Math.PI/2),m||WV,x,y+.02,z));o.add(mesh(new THREE.TorusGeometry(r,.035,4,16).rotateX(Math.PI/2),rim,x,y+h,z))};
+  const tray=(o,x,y,z,r,rx,rz)=>{const t=mesh(new THREE.CylinderGeometry(r,r,.06,18),WV2,x,y,z);t.rotation.set(rx||0,0,rz||0);o.add(t);const rr2=mesh(new THREE.TorusGeometry(r,.04,4,18),rim,x,y,z);rr2.rotation.set(Math.PI/2+(rx||0),0,rz||0);o.add(rr2)};
+  const mat=(o,x,z,w,d)=>o.add(box(w,.04,d,WV2,x,.03,z));
+  /* 물건 더미 하나: 돗자리 위에 바구니, 채반, 죽부인, 대나무 장대 */
+  const pile=(x,z,ry,k)=>{const o=new THREE.Group();mat(o,0,0,3.6,2.6);
+   basket(o,-1,0,-.5,.62,.7);basket(o,-1,.62,-.5,.5,.55,WV2);basket(o,-.1,0,.6,.48,.42);basket(o,.7,0,-.55,.4,.62);basket(o,.7,.55,-.55,.32,.45,WV2);
+   for(let i=0;i<5;i++)tray(o,1.3,.06+i*.07,.55,.55-i*.02);
+   [[-.4,.2],[.1,.25]].forEach(([a,b],i)=>{const c=mesh(new THREE.CylinderGeometry(.2,.2,1.5,10),WV,a+.9*(k%2),.2,b-1);c.rotation.z=Math.PI/2;c.rotation.y=.3+i*.2;o.add(c)});
+   /* 기대 세운 대나무 장대 다발과 채반 걸이 */
+   o.add(box(2.6,.1,.1,rim,0,1.9,1.45),box(.1,1.95,.1,rim,-1.25,.97,1.45),box(.1,1.95,.1,rim,1.25,.97,1.45));
+   for(let i=0;i<9;i++){const c=cyl(.05,.06,3.4,pole[(i+k)%4],-1.1+i*.26,1.6,1.75,6);c.rotation.x=-.22;o.add(c);for(let n=1;n<4;n++){const nd=cyl(.065,.065,.04,M(0xd9d0a0),-1.1+i*.26,.5+n*.8,1.75-(.5+n*.8-1.6)*.22,6);nd.rotation.x=-.22;o.add(nd)}}
+   tray(o,-.7,1.35,1.36,.5,Math.PI/2-.12);tray(o,.6,1.3,1.36,.46,Math.PI/2-.12);
+   o.position.set(x,0,z);o.rotation.y=ry;g.add(o);col(x,z,2.1)};
+  [[100,15.5],[167,15],[230,15.5],[300,15]].forEach(([d,r],k)=>{const a=d*Math.PI/180;pile(Math.sin(a)*r,Math.cos(a)*r,a+Math.PI,k)});
+  /* 죽물시장 안내판 */
+  {const b=new THREE.Group(),w=M(0x6b4a2b);b.add(box(.2,2.8,.2,w,-1.5,1.4,0),box(.2,2.8,.2,w,1.5,1.4,0));const sg=signPlane([['담양 죽물시장',64,'#fff6e4'],['대나무 물건이 모이던 장터',36,'#ffe2a8']],2.9,1.5,['#4f6a2a','#3a4f1f'],'#2b1d12');sg.position.set(0,1.9,.11);b.add(sg);b.add(box(3,1.6,.1,w,0,1.9,0));
+   const a=203*Math.PI/180;b.position.set(Math.sin(a)*10.5,0,Math.cos(a)*10.5);b.rotation.y=a;g.add(b);col(b.position.x,b.position.z,1.4);addSpot({x:Math.sin(a)*8.6,z:Math.cos(a)*8.6,r:2.2,label:'죽물시장 이야기 듣기',fn:openJukmul,color:0xc8e08a})}}
  /* 가판대 */
  const ang=[45,80,115,150,180,210,245,280,315];
  COUNTY.stalls.forEach((s,i)=>{const a=ang[i]*Math.PI/180,x=Math.sin(a)*27,z=Math.cos(a)*27,m=stallModel(s);m.position.set(x,0,z);m.rotation.y=a+Math.PI;g.add(m);col(x,z,2.9);
@@ -999,7 +1026,7 @@ function buildMarket(){const g=new THREE.Group();
   if(s.type!=='empty'&&s.type!=='info')npc({shirt:[0x4f7f4a,0xc86f8a,0xb5452a,0x6a4a8a,0x3d78b6,0xc8452c][i%6],hat:s.type==='farm'?0xe0b04a:null,vest:s.type==='farm'?null:0xf3eee2},Math.sin(a)*25.4+Math.cos(a)*3.1,Math.cos(a)*25.4-Math.sin(a)*3.1,a+Math.PI+.25,s.type==='farm'?'농부':'상인')});
  /* 장터 문 */
  {const gt=new THREE.Group(),rd=M(0xa3301f);[-4.2,4.2].forEach(x=>{gt.add(cyl(.32,.36,6,rd,x,3,0,12));gt.add(cyl(.5,.55,.4,M(0xa8a196,true),x,.2,0,10));col(x,36,.8)});gt.add(box(9.6,.4,.5,M(0x2f7a5a),0,5.6,0));gt.add(box(10.4,.3,.4,rd,0,6.1,0));
-  const r=giwaRoof(1.55,.5,.9);r.position.y=6.25;gt.add(r);const sg=signPlane([['담양 장터',120,'#f6e7c4']],5.2,1.3,['#3a2616','#2a1a0e'],'#c9a35a');sg.position.set(0,4.75,.3);gt.add(sg);const sg2=sg.clone();sg2.rotation.y=Math.PI;sg2.position.z=-.3;gt.add(sg2);gt.position.set(0,0,36);gt.scale.set(1.12,1.36,1.12);g.add(gt)}
+  const r=giwaRoof(1.55,.5,.9);r.position.y=6.25;gt.add(r);const sg=signPlane([['담양 죽물시장',100,'#f6e7c4']],6.4,1.3,['#3a2616','#2a1a0e'],'#c9a35a');sg.position.set(0,4.75,.3);gt.add(sg);const sg2=sg.clone();sg2.rotation.y=Math.PI;sg2.position.z=-.3;gt.add(sg2);gt.position.set(0,0,36);gt.scale.set(1.12,1.36,1.12);g.add(gt)}
  /* 솟대와 평상 */
  [[-7,31],[7.4,30.4],[-8.4,29.4]].forEach(([x,z],i)=>{g.add(cyl(.06,.09,5+i*.6,M(0x7a5a3a),x,2.5+i*.3,z,6));const b=new THREE.Group();b.add(sph(.2,M(0x5a3a22),0,0,0,8,6));b.children[0].scale.set(1,.8,1.9);b.add(mesh(new THREE.ConeGeometry(.06,.26,5),M(0x3a2a1c),0,.06,.46).rotateX(Math.PI/2));b.position.set(x,5.1+i*.6,z);b.rotation.y=i*1.3;g.add(b)});
  {const p=new THREE.Group();p.add(box(3.4,.16,2.4,M(0xb98a5a),0,.6,0));[[-1.5,-1],[1.5,-1],[-1.5,1],[1.5,1]].forEach(([x,z])=>p.add(box(.16,.6,.16,M(0x7a5a3a),x,.3,z)));p.add(sph(.34,M(0x4f8f3f),-.7,.98,.2));p.add(sph(.3,M(0x5a9a45),-.1,.94,-.3));p.add(cyl(.28,.22,.24,M(0xe9dcc0),.9,.8,.2));p.position.set(8.5,0,6);p.rotation.y=.4;g.add(p);col(8.5,6,2)}
@@ -1136,7 +1163,7 @@ function buildVillage(){const g=new THREE.Group();
  {const m=gunModel();m.position.set(0,0,136);m.rotation.y=Math.PI;g.add(m);[-9,-4.5,0,4.5,9].forEach(x=>col(x,137,4.8));[-9.5,-11.3,-13.1].forEach(x=>col(-x,127,.4));
   addSpot({x:0,z:126.5,r:4,label:'담양군청 들어가 보기',fn:openGun,color:0xb0d0ff});npc({shirt:0x3d6fb6,hat:null,vest:0xf1efe8,pants:0x2a2e44},3.4,127.6,Math.PI,'군청 직원')}
  scene.add(bake(g));beacon('담양군청',0,16,136)}
-/* ---- 은행나무 소원등 ---- */
+/* ---- 푸조나무 소원등 ---- */
 const WISH={max:24,base:['올해도 풍년 들게 해 주세요','우리 마을 모두 건강하게','복숭아가 달게 익기를','손주들이 자주 놀러 오기를','장터에 손님이 북적이기를']};st.wishes=st.wishes||[];
 let wishIM,wishStr,wishHalo,wishLight,wishMat,wishN=0;
 const wishPos=i=>{const a=i*2.39996+.4,r=4+(i*37%10)*.34,y=5.3+(i*53%10)*.22;return[Math.cos(a)*r,y,Math.sin(a)*r]};
@@ -1152,7 +1179,7 @@ function refreshWish(){const all=wishAll(),m=new THREE.Matrix4(),P=wishHalo.geom
  all.forEach((w,i)=>{const[x,y,z]=wishPos(i);m.makeScale(1.7,1.7,1.7).setPosition(x,y,z);wishIM.setMatrixAt(i,m);wishStr.setMatrixAt(i,m);wishIM.setColorAt(i,c.set(w.b?PC[i%5]:0xffe08a));P.setXYZ(i,x,y,z)});
  wishIM.count=wishStr.count=wishN;wishHalo.geometry.setDrawRange(0,wishN);P.needsUpdate=true;wishIM.instanceMatrix.needsUpdate=wishStr.instanceMatrix.needsUpdate=true;if(wishIM.instanceColor)wishIM.instanceColor.needsUpdate=true}
 function openWish(){if(pl.riding)setRide(false);const all=wishAll();
- openSheet(`<div class="ph"><div style="flex:1"><h2>은행나무 소원등</h2><p>소원을 적으면 등이 되어 나무에 걸려요</p></div><button class="x" data-close aria-label="닫기">×</button></div>
+ openSheet(`<div class="ph"><div style="flex:1"><h2>푸조나무 소원등</h2><p>소원을 적으면 등이 되어 나무에 걸려요</p></div><button class="x" data-close aria-label="닫기">×</button></div>
  <textarea id="wishT" maxlength="30" rows="2" placeholder="소원을 적어 보세요 (30자까지)" style="width:100%;box-sizing:border-box;border:2px solid #e3d6b8;border-radius:14px;padding:12px;font:17px 'Gowun Dodum',sans-serif;background:#fffaf1;color:#2b1d12;resize:none;margin:6px 0 10px"></textarea>
  <button class="big" id="wishGo">소원등 달기</button>
  <h3 style="font-size:18px;margin-top:18px">나무에 걸린 소원 ${all.length}개</h3>
@@ -1160,9 +1187,9 @@ function openWish(){if(pl.riding)setRide(false);const all=wishAll();
  <p class="small">위쪽 시간 버튼으로 노을이나 밤으로 바꾸면 등이 환하게 빛나요. 내 소원은 이 기기에만 저장되고, 등은 ${WISH.max}개까지 걸려요.</p>`);
  $('#wishGo').onclick=()=>{const t=$('#wishT').value.trim().slice(0,30);if(!t){toast('소원을 한 줄 적어 주세요');return}const d=new Date();st.wishes.push({t,d:`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`});if(st.wishes.length>WISH.max)st.wishes.shift();save();refreshWish();chime();closeSheet();toast(env.glow<.5?'소원등을 달았어요. 시간 버튼으로 밤을 만들어 보세요':'소원등을 달았어요. 나무를 올려다보세요',3200)};
  panel.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{st.wishes.splice(+b.dataset.del,1);save();refreshWish();openWish()})}
-function openTree(){openSheet(`<div class="ph"><div style="flex:1"><h2>장터 당산 은행나무<span class="badge g">마을 나무</span></h2><p>담양 장터 한가운데</p></div><button class="x" data-close aria-label="닫기">×</button></div>
- <p class="desc">장터 한가운데서 오가는 사람들을 지켜보는 마을 나무예요. 장날이면 나무 그늘 아래 사람들이 모여 쉬어 가요. 소원을 적은 등을 가지에 달아 보세요.</p>
- <p class="small">가을이면 온 나무가 노랗게 물들어요. 담양의 진짜 마을 나무 이야기를 받으면 바꿔 넣을 자리예요.</p><button class="big" id="twish">소원 적어 등 달기</button>`);$('#twish').onclick=openWish;sfx(560,.18,'triangle',.12)}
+function openTree(){openSheet(`<div class="ph"><div style="flex:1"><h2>장터 당산 푸조나무<span class="badge g">마을 나무</span></h2><p>담양 죽물시장 한가운데</p></div><button class="x" data-close aria-label="닫기">×</button></div>
+ <p class="desc">죽물시장 한가운데서 오가는 사람들을 지켜보는 마을 나무예요. 바로 옆 관방제림 둑길에는 이런 푸조나무, 팽나무, 느티나무 고목이 줄지어 서 있어요. 장날이면 나무 그늘 아래 사람들이 모여 쉬어 가요. 소원을 적은 등을 가지에 달아 보세요.</p>
+ <p class="small">이 나무는 게임 속 상징물이에요. 담양의 진짜 마을 나무 이야기를 받으면 바꿔 넣을 자리예요.</p><button class="big" id="twish">소원 적어 등 달기</button>`);$('#twish').onclick=openWish;sfx(560,.18,'triangle',.12)}
 function openGun(){if(pl.riding)setRide(false);openSheet(`<div class="ph"><div style="flex:1"><h2>담양군청<span class="badge b">안내</span></h2><p>담양군과 함께 만드는 마을</p></div><button class="x" data-close aria-label="닫기">×</button></div>
  <p class="desc">군청에서 담양의 명소와 축제, 제철 먹거리를 안내해요. 군 담당자와 이야기가 되면 이 자리에 실제 군 소식과 행사 안내가 올라와요.</p>
  <div class="prod" style="grid-template-columns:minmax(0,1fr)"><div><h3>담양 대나무축제</h3><p>5월 초 · 죽녹원과 관방제림 일대에서 열려요</p></div></div>
@@ -1372,6 +1399,39 @@ function buildMeta(){const a=L.meta;a.beaconH=24;
   infoPost(a,g,c,{t:'메타세쿼이아길',b:'담양 10경',s2:'1970년대 초에 심은 가로수',s:'담양에서 순창 쪽으로 이어지는 가로수길',p:['1970년대 초에 국도 24호선을 따라 심은 메타세쿼이아가 담양읍에서 순창 쪽으로 약 8km 이어져요.','2000년에 도로를 넓히면서 사라질 뻔했지만 담양 군민들이 나서서 지켜 냈어요. 2002년 산림청 가장 아름다운 거리 숲으로 뽑혔어요.','길 옆에는 유럽풍 거리로 꾸민 메타프로방스가 있어요.']},6,7,-.3);
   c.stamp(3,3)})}
 
+/* ---- 담양 국수거리: 관방제림 앞 담양천 둑길의 국숫집들 ---- */
+function openJukmul(){openSheet(`<div class="ph"><div style="flex:1"><h2>담양 죽물시장<span class="badge g">옛 장터</span></h2><p>담양읍 담양천 변</p></div><button class="x" data-close aria-label="닫기">×</button></div>
+ <p class="desc">담양은 대나무의 고장이라, 예전에는 담양천 변에 장이 서면 대바구니, 채반, 소쿠리, 죽부인, 부채 같은 대나무 물건이 산더미처럼 쌓였다고 해요. 전국에서 상인들이 대나무 물건을 사러 모여들던 시장이었어요.</p>
+ <p class="desc">플라스틱 물건이 늘면서 지금은 옛 모습이 거의 사라졌어요. 이 게임의 장터는 그 죽물시장을 되살린 모습이에요.</p>
+ <p class="small">가판대의 상품과 가격은 예시예요. 함께할 죽공예 장인이나 조합이 정해지면 실제 상품으로 바꿔요.</p>`);sfx(600,.18,'triangle',.12)}
+function openNoodle(){openSheet(`<div class="ph"><div style="flex:1"><h2>담양 국수거리<span class="badge g">먹거리</span></h2><p>관방제림 앞 담양천 둑길</p></div><button class="x" data-close aria-label="닫기">×</button></div>
+ <p class="desc">관방제림 고목 그늘 아래 담양천 둑길을 따라 국숫집이 모여 있는 거리예요. 멸치 육수에 말아 먹는 따뜻한 멸치국수, 새콤달콤한 비빔국수에 약재 물에 삶은 약계란을 곁들여 먹어요.</p>
+ <p class="desc">국수 한 그릇 먹고 둑길을 따라 걸으면 관방제림과 죽녹원으로 이어져요.</p>
+ <p class="small">게임 속 국숫집 이름과 메뉴는 예시예요. 함께할 가게가 정해지면 바꿔 넣을 자리예요.</p>`);sfx(640,.18,'triangle',.12)}
+function buildNoodle(){const g=new THREE.Group(),wd=M(0x9a6a3a),dk=M(0x5a3a22),cr=M(0xf3ead6),bowl=M(0xf6f2ea),soup=M(0xe8c98a),egg=M(0x7a4a2a),noo=M(0xf2ead0),ppl=[];
+ const shops=[[-4,'멸치국수','#2f5a8a'],[13,'비빔국수','#a3301f'],[30,'약계란 · 국수','#4f6a2a']];
+ shops.forEach(([x,name,bg],i)=>{const z=-60,o=new THREE.Group();
+  /* 국숫집 (북쪽 둑길을 바라봄) */
+  o.add(box(8,3.4,5,cr,0,1.7,0),box(8.4,.3,5.4,M(0xa8a196,true),0,.15,0),box(8.2,.35,.35,dk,0,3.3,2.6));
+  for(let k=-1;k<=1;k+=2)o.add(box(2.2,1.4,.1,M(0xd8c9a8),k*2.6,1.9,2.52),box(2.3,.12,.18,dk,k*2.6,1.15,2.56));
+  o.add(box(1.8,2.6,.12,dk,0,1.3,2.53));const r=giwaRoof(1.3,.85,.75);r.position.y=3.4;o.add(r);
+  const sg=signPlane([[name,72,'#fff6e4']],3.6,.9,[bg,bg],'#2b1d12');sg.position.set(0,2.85,2.75);o.add(sg);
+  /* 차양과 가마솥 */
+  const aw=box(7.6,.08,2.4,M([0xe9e2d2,0xf2d06a,0xd8e8d0][i]),0,2.25,3.8);aw.rotation.x=.18;o.add(aw);[-3.6,3.6].forEach(px=>o.add(cyl(.07,.07,2.1,dk,px,1.05,4.9,6)));
+  o.add(cyl(.75,.55,.8,M(0x2f2a28),-3,.85,3.6,14),cyl(.5,.5,.45,M(0x8a8f96),-3,.22,3.6,10),cyl(.7,.7,.04,M(0xd9e4ea),-3,1.2,3.6,14));
+  o.position.set(x,gh(x,z),z);o.rotation.y=Math.PI;g.add(o);col(x,z,4.6);col(x-3.5,z,3);col(x+3.5,z,3);
+  /* 둑길 쪽 평상과 국수 그릇 */
+  [[-2,-66.2],[2.4,-66.2]].forEach(([dx,tz],k)=>{const tx=x+dx,y=gh(tx,tz),p=new THREE.Group();p.add(box(2.6,.14,1.6,M(0xb98a5a),0,.55,0));[[-1.1,-.65],[1.1,-.65],[-1.1,.65],[1.1,.65]].forEach(([a,b])=>p.add(box(.14,.55,.14,dk,a,.27,b)));
+   p.add(box(1.4,.08,.7,M(0x8a4a2a),0,.66,0));[[-.35,0],[.35,0]].forEach(([a,b])=>{p.add(cyl(.2,.13,.14,bowl,a,.77,b,12),cyl(.17,.17,.02,k?soup:M(0xc8452c),a,.83,b,12));for(let n=0;n<4;n++)p.add(box(.16,.012,.03,noo,a-.06+n*.04,.85,b))});
+   p.add(cyl(.18,.14,.1,M(0x9a6a3a),0,.75,-.25,8),sph(.07,egg,-.04,.82,-.25,6,5),sph(.07,egg,.06,.82,-.22,6,5));p.position.set(tx,y,tz);p.rotation.y=k?.1:-.1;g.add(p);col(tx,tz,1.2);
+   ppl.push([tx-1.6,tz,Math.PI/2,90+i*4+k*2,0],[tx+1.6,tz,-Math.PI/2,91+i*4+k*2,0])})});
+ /* 둑길 들머리 국수거리 문 */
+ {const gt=new THREE.Group();[-3,3].forEach(px=>gt.add(cyl(.2,.24,4.4,M(0x7a5a3a),px,2.2,0,8)));gt.add(box(7,.3,.4,dk,0,4.3,0));const sg=signPlane([['담양 국수거리',80,'#fff6e4']],4.6,1,['#7a4a2a','#5a3418'],'#2b1d12');sg.position.set(0,3.6,.22);gt.add(sg);const s2=sg.clone();s2.rotation.y=Math.PI;s2.position.z=-.22;gt.add(s2);
+  gt.position.set(-11,gh(-11,-70),-70);gt.rotation.y=Math.PI/2;g.add(gt);col(-11,-73,.5);col(-11,-67,.5)}
+ /* 둑길 버드나무 그늘 등불 */
+ for(let x=-6;x<=38;x+=8){const y=gh(x,-74.5);g.add(cyl(.06,.06,2.6,dk,x,y+1.3,-74.5,6),cyl(.28,.24,.5,M(0xe8503a),x,y+2.4,-74.5,10))}
+ addSpot({x:13,z:-70,r:2.6,label:'국수거리 이야기 듣기',fn:openNoodle,color:0xffd08a});
+ scene.add(bake(g));crowd(ppl)}
 /* ---------- 담양 투어 버스 ---------- */
 function busModel(){const g=new THREE.Group(),cr=M(0xfbf3df),rd=M(0xc8452c),gl=M(0x8fcbe6),dk=M(0x2a2a30),wheels=[];
  g.add(box(2.7,2.0,7.2,cr,0,1.75,0));g.add(box(2.74,.7,7.24,rd,0,1.05,0));g.add(box(2.5,.16,6.8,M(0xe9dcc0),0,2.83,0));g.add(box(2.76,.12,7.26,M(0xf2d06a),0,1.44,0));
@@ -1385,7 +1445,7 @@ const STOPS={},SPOKE={damyangho:0,soswae:1,juknok:2,myeongok:3,geumseong:4,gwanb
 function addStop(id,name,x,z,ry,bx,bz){const g=new THREE.Group();g.add(cyl(.08,.1,3.4,M(0x3a4a5a),0,1.7,0,8));g.add(cyl(.5,.5,.1,M(0x8d8a80,true),0,.05,0,10));const sg=signPlane([['투어 버스',84,'#fff6e4'],[name+' 정류장',46,'#ffe2a8']],2.2,1.1,['#c8452c','#a53420'],'#7e2414');sg.position.set(0,3,.07);g.add(sg);const s2=sg.clone();s2.rotation.y=Math.PI;s2.position.z=-.07;g.add(s2);
  g.add(box(2.2,.12,.6,M(0xb98a5a),1.9,.55,0),box(.12,.55,.5,M(0x6b4a2b),1,.27,0),box(.12,.55,.5,M(0x6b4a2b),2.8,.27,0));
  g.position.set(x,groundY(x,z),z);g.rotation.y=ry;scene.add(bake(g));col(x,z,.7);STOPS[id]={id,name,x,z,ry,bx,bz};addSpot({x:x+Math.sin(ry)*2.2,z:z+Math.cos(ry)*2.2,r:3.4,label:'담양 투어 버스 타기',fn:()=>openBus(id),color:0xffd0a0})}
-function buildBus(){bus=busModel();scene.add(bus.g);addStop('market','담양 장터',-13,47,Math.PI,-19,52);
+function buildBus(){bus=busModel();scene.add(bus.g);addStop('market','담양 죽물시장',-13,47,Math.PI,-19,52);
  LM.forEach(a=>{const lz=a.id==='geumseong'?9:a.id==='soswae'?41:a.r-7,bg=a.id==='geumseong',[x,z]=bg?a.w(15,11):a.w(-9,lz),[bx,bz]=bg?a.w(21.5,10.5):a.w(-15,lz+1);addStop(a.id,a.name,x,z,a.rot+Math.PI,bx,bz)});parkBus('market')}
 function parkBus(id){const s=STOPS[id];bus.g.position.set(s.bx,groundY(s.bx,s.bz),s.bz);bus.g.rotation.set(0,id==='market'?Math.PI/2:s.ry+Math.PI/2,0);bus.at=id}
 function openBus(here){if(pl.riding)setRide(false,true);
@@ -1393,7 +1453,7 @@ function openBus(here){if(pl.riding)setRide(false,true);
  ${Object.values(STOPS).filter(s=>s.id!==here).map(s=>`<div class="prod" style="grid-template-columns:minmax(0,1fr) auto"><div><h3>${esc(s.name)}</h3><p>${s.id==='market'?'가판대와 탈것 대여소':esc(L[s.id].tag)}${st.stamps[s.id]?' · 도장 찍음':''}</p></div><button class="buy" data-bus="${s.id}">여기로 가기</button></div>`).join('')}
  <p class="small">가는 길에 아래 버튼을 누르면 바로 도착해요. 빌린 탈것도 버스에 실어 드려요.</p>`);panel.querySelectorAll('[data-bus]').forEach(b=>b.onclick=()=>{closeSheet();startTour(here,b.dataset.bus)})}
 /* 버스 길 찾기: 도로망에서 가장 가까운 길을 고른다 (장터를 꼭 거치지 않음) */
-function busRoute(from,to){const HUB={market:{x:0,z:0,r:42,name:'담양 장터'}};LM.forEach(l=>HUB[l.id]={x:l.pos[0],z:l.pos[1],r:l.r+4,name:l.name});
+function busRoute(from,to){const HUB={market:{x:0,z:0,r:42,name:'담양 죽물시장'}};LM.forEach(l=>HUB[l.id]={x:l.pos[0],z:l.pos[1],r:l.r+4,name:l.name});
  const ok=PATHS.map((p,i)=>!(p.stone||i===RING||i===WALK_J||i===TWP)),N=[],id={},adj=[];const add=(k,o)=>{id[k]=N.length;N.push(o);adj.push([]);return id[k]},link=(u,v,w)=>{adj[u].push([v,w]);adj[v].push([u,w])};
  PATHS.forEach((p,i)=>{if(!ok[i])return;p.forEach((q,k)=>{add(i+'_'+k,{i,k,x:q.x,z:q.z});if(k)link(id[i+'_'+k],id[i+'_'+(k-1)],Math.hypot(q.x-p[k-1].x,q.z-p[k-1].z))})});
  Object.keys(HUB).forEach(h=>add('H'+h,{hub:h,x:HUB[h].x,z:HUB[h].z}));
@@ -1477,7 +1537,7 @@ const ICON={fruit:c=>`<svg viewBox="0 0 40 40"><circle cx="20" cy="23" r="13" fi
  box:c=>`<svg viewBox="0 0 40 40"><path d="M6 14l14-7 14 7v14l-14 7-14-7z" fill="${c}"/><path d="M6 14l14 7 14-7M20 21v14" stroke="#0003" stroke-width="1.6" fill="none"/></svg>`};
 function openStall(s){if(pl.riding)setRide(false);const[tn,tc]=TYPE[s.type];
  const rows=s.items.map(it=>`<div class="prod"><div class="ic">${ICON[it.ic](it.c)}</div><div><h3>${esc(it.n)}</h3><p>${esc(it.d)}</p></div><div><div class="price">${it.p?won(it.p):''}</div>${it.url?`<a class="buy" href="${esc(it.url)}" target="_blank" rel="noopener">주문하러 가기</a>`:`<button class="buy off" disabled>링크 준비 중</button>`}</div></div>`).join('');
- openSheet(`<div class="ph"><div style="flex:1"><h2>${esc(s.name)}<span class="badge ${tc}">${tn}</span></h2><p>${s.type==='store'?'담양 가게 거리':'담양 장터 가판대'}</p></div><button class="x" data-close aria-label="닫기">×</button></div>
+ openSheet(`<div class="ph"><div style="flex:1"><h2>${esc(s.name)}<span class="badge ${tc}">${tn}</span></h2><p>${s.type==='store'?'담양 가게 거리':'담양 죽물시장 가판대'}</p></div><button class="x" data-close aria-label="닫기">×</button></div>
  <p class="desc">${esc(s.intro)}</p>${rows||'<div class="prod" style="grid-template-columns:1fr"><p style="font-size:15px;margin:0">이 자리에 들어올 판매처를 찾고 있어요. 판매처 이름, 상품, 주문 페이지 주소만 있으면 바로 열 수 있어요.</p></div>'}
  <p class="small">${s.type==='empty'||!s.items.length?'':s.real?'버튼을 누르면 '+esc(s.name)+' 누리집이 새 창으로 열려요. 주문과 결제는 그곳에서 직접 해요.':'지금 보이는 상품과 가격은 예시예요. 실제 판매처의 주문 페이지 주소를 받으면 버튼이 그 페이지로 바로 연결되고, 주문과 결제는 판매처에서 직접 해요.'}</p>`);sfx(560,.18,'triangle',.12)}
 function openLandmark(a){if(pl.riding)setRide(false);const got=st.stamps[a.id];
@@ -1492,19 +1552,19 @@ function openBook(){const n=Object.keys(st.stamps).length;
  <div class="book">${LM.map(a=>st.stamps[a.id]?`<button class="slot ok" data-go="${a.id}"><div>${esc(a.name)}<small>${esc(st.stamps[a.id])}</small></div></button>`:`<button class="slot" data-go="${a.id}"><div>${esc(a.name)}<small>아직</small></div></button>`).join('')}</div>
  ${n>=LM.length?'<div class="done">담양 완주!<br>명소 일곱 곳을 모두 다녀왔어요</div><p class="desc" style="text-align:center;font-weight:700">금성산성 안쪽 리프트 타는 곳으로 가세요~</p><p class="small" style="text-align:center">리프트를 타고 올라가면 패러글라이딩을 할 수 있어요.</p>':'<p class="small">도장 칸을 누르면 그 명소 앞으로 바로 가요. 자전거를 타고 길을 따라가도 좋아요.</p>'}`);
  panel.querySelector('.book').onclick=e=>{const b=e.target.closest('[data-go]');if(b){closeSheet();goTo(b.dataset.go)}};{const g=panel.querySelector('#bkPg');if(g)g.onclick=()=>{closeSheet();goTo('pg')}}}
-function goTo(id){if(tour)return;if(IN.on)clearShop();SLED.on=false;TW.on=false;if(id==='lettuce'){const F=LET;warp(F.x+F.dx*21,F.z+F.dz*21,F.ry+Math.PI,()=>toast('딸기 농장'));return}if(id==='suman'||id==='cafes'){warp(SU.x,SU.z,SU.ry+Math.PI,()=>toast('메타프로방스 카페거리'));return}if(id==='halls'){const F=HALL;warp(F.x+F.dx*24,F.z+F.dz*24,F.ry+Math.PI,()=>toast('협동조합 상생 판매관'));return}if(id==='shops'){warp(0,58,0,()=>toast('골목상권 · 가게 거리'));return}if(id==='resort'){warp(RES.x+RES.dx*30,RES.z+RES.dz*30,RES.ry+Math.PI,()=>toast('담양 리조트'));return}if(id==='pg'){warp(LNCH.x,LNCH.z,Math.atan2(-LNCH.x,-LNCH.z),()=>toast('패러글라이딩 활공장'));return}if(id==='land'){warp(LAND.x+6,LAND.z+9,Math.PI,()=>toast('패러글라이딩 착륙장'));return}if(id==='tower'){warp(TW.x,TW.z+8,Math.PI,()=>toast('담양 전망대'));return}if(id==='sled'){const[x,z]=slXZ(-15,-6);warp(x,z,Math.atan2(SL.dx,SL.dz),()=>toast('담양 눈썰매장'));return}if(id==='paddy'){warp(PADDY.x+21,PADDY.z,-Math.PI/2,()=>toast('담양 들녘'));return}if(id==='market'){warp(0,46,Math.PI,()=>toast('담양 장터'));return}if(id==='gun'){warp(0,118,0,()=>toast('담양군청'));return}const a=L[id],[x,z]=a.w(0,a.r-7);warp(x,z,a.rot+Math.PI,()=>toast(a.name+'에 도착했어요'))}
+function goTo(id){if(tour)return;if(IN.on)clearShop();SLED.on=false;TW.on=false;if(id==='lettuce'){const F=LET;warp(F.x+F.dx*21,F.z+F.dz*21,F.ry+Math.PI,()=>toast('딸기 농장'));return}if(id==='suman'||id==='cafes'){warp(SU.x,SU.z,SU.ry+Math.PI,()=>toast('메타프로방스 카페거리'));return}if(id==='halls'){const F=HALL;warp(F.x+F.dx*24,F.z+F.dz*24,F.ry+Math.PI,()=>toast('협동조합 상생 판매관'));return}if(id==='noodle'){warp(14,-73,0,()=>toast('담양 국수거리'));return}if(id==='shops'){warp(0,58,0,()=>toast('골목상권 · 가게 거리'));return}if(id==='resort'){warp(RES.x+RES.dx*30,RES.z+RES.dz*30,RES.ry+Math.PI,()=>toast('담양 리조트'));return}if(id==='pg'){warp(LNCH.x,LNCH.z,Math.atan2(-LNCH.x,-LNCH.z),()=>toast('패러글라이딩 활공장'));return}if(id==='land'){warp(LAND.x+6,LAND.z+9,Math.PI,()=>toast('패러글라이딩 착륙장'));return}if(id==='tower'){warp(TW.x,TW.z+8,Math.PI,()=>toast('담양 전망대'));return}if(id==='sled'){const[x,z]=slXZ(-15,-6);warp(x,z,Math.atan2(SL.dx,SL.dz),()=>toast('담양 눈썰매장'));return}if(id==='paddy'){warp(PADDY.x+21,PADDY.z,-Math.PI/2,()=>toast('담양 들녘'));return}if(id==='market'){warp(0,46,Math.PI,()=>toast('담양 죽물시장'));return}if(id==='gun'){warp(0,118,0,()=>toast('담양군청'));return}const a=L[id],[x,z]=a.w(0,a.r-7);warp(x,z,a.rot+Math.PI,()=>toast(a.name+'에 도착했어요'))}
 function openMap(){const S=x=>(x/4.6).toFixed(1);
  const paths=PATHS.map(p=>`<polyline points="${p.filter((_,i)=>i%4===0||i===p.length-1).map(q=>S(q.x)+','+S(q.z)).join(' ')}" fill="none" stroke="#f3e2b4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
  const rivs=RIV.map(R=>`<polyline points="${R.pts.filter((_,i)=>i%2===0||i===R.pts.length-1).map(q=>S(q.x)+','+S(q.z)).join(' ')}" fill="none" stroke="#5fb0c4" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`).join('')+`<text x="${S(-230)}" y="${S(40)}" font-family="Jua,sans-serif" font-size="7" fill="#2f6f86" text-anchor="end">영산강</text><text x="${S(-60)}" y="${S(395)}" font-family="Jua,sans-serif" font-size="7" fill="#2f6f86">증암천</text><text x="${S(-150)}" y="${S(-410)}" font-family="Jua,sans-serif" font-size="7" fill="#2f6f86">담양호</text>`;
  const lakes=waters.map(w=>w.poly?`<polygon points="${w.poly.map(p=>S(p[0])+','+S(p[1])).join(' ')}" fill="#5fb0c4"/>`:`<circle cx="${S(w.x)}" cy="${S(w.z)}" r="${S(w.r)}" fill="#5fb0c4"/>`).join('');
- const lms=LM.map(a=>`<g><circle cx="${S(a.pos[0])}" cy="${S(a.pos[1])}" r="6.5" fill="${st.stamps[a.id]?'#c8452c':'#fffaf1'}" stroke="#c8452c" stroke-width="2.4"/><text x="${S(a.pos[0])}" y="${(a.pos[1]/4.6+(a.id==='gwanbang'?17:-11)).toFixed(1)}" text-anchor="middle" font-family="Jua,sans-serif" font-size="11" fill="#2b1d12" stroke="#fffaf1" stroke-width="3" paint-order="stroke">${esc(a.name)}</text></g>`).join('');
+ const lms=LM.map(a=>`<g><circle cx="${S(a.pos[0])}" cy="${S(a.pos[1])}" r="6.5" fill="${st.stamps[a.id]?'#c8452c':'#fffaf1'}" stroke="#c8452c" stroke-width="2.4"/><text x="${a.id==='gwanbang'?(a.pos[0]/4.6+3).toFixed(1):S(a.pos[0])}" y="${(a.pos[1]/4.6+(a.id==='gwanbang'?21:-11)).toFixed(1)}" text-anchor="${a.id==='gwanbang'?'start':'middle'}" font-family="Jua,sans-serif" font-size="11" fill="#2b1d12" stroke="#fffaf1" stroke-width="3" paint-order="stroke">${esc(a.name)}</text></g>`).join('');
  openSheet(`<div class="ph"><div style="flex:1"><h2>담양군 지도</h2><p>가고 싶은 곳을 누르면 바로 가요</p></div><button class="x" data-close aria-label="닫기">×</button></div>
- <svg class="mapsvg" viewBox="-100 -100 200 200" role="img" aria-label="담양군 마을 지도">${rivs}${lakes}${paths}<rect x="-3" y="8" width="6" height="20" fill="#e3d6b8"/><rect x="-4.5" y="27" width="9" height="5" rx="1" fill="#3d6fb6"/><text x="8" y="32" font-family="Jua,sans-serif" font-size="7" fill="#2b1d12">군청</text><circle cx="0" cy="0" r="9" fill="#e9d6a8" stroke="#a8784a" stroke-width="2"/><text x="0" y="3.6" text-anchor="middle" font-family="Jua,sans-serif" font-size="8" fill="#2b1d12">장터</text>${lms}${[[SU,'메타프로방스'],[HALL,'상생 판매관']].map(([F,n])=>`<g><rect x="${(F.x/4.6-4).toFixed(1)}" y="${(F.z/4.6-4).toFixed(1)}" width="8" height="8" rx="2" fill="#e0a23a" stroke="#7a4a2a" stroke-width="1.6"/><text x="${S(F.x)}" y="${(F.z/4.6+(F===SU?13:-7)).toFixed(1)}" text-anchor="middle" font-family="Jua,sans-serif" font-size="9" fill="#2b1d12" stroke="#fffaf1" stroke-width="3" paint-order="stroke">${n}</text></g>`).join('')}
+ <svg class="mapsvg" viewBox="-100 -100 200 200" role="img" aria-label="담양군 마을 지도">${rivs}${lakes}${paths}<rect x="-3" y="8" width="6" height="20" fill="#e3d6b8"/><rect x="-4.5" y="27" width="9" height="5" rx="1" fill="#3d6fb6"/><text x="8" y="32" font-family="Jua,sans-serif" font-size="7" fill="#2b1d12">군청</text><circle cx="0" cy="0" r="9" fill="#e9d6a8" stroke="#a8784a" stroke-width="2"/><text x="0" y="3.6" text-anchor="middle" font-family="Jua,sans-serif" font-size="8" fill="#2b1d12">장터</text>${lms}${[[SU,'메타프로방스'],[HALL,'상생 판매관'],[NOOD,'국수거리']].map(([F,n])=>`<g><rect x="${(F.x/4.6-4).toFixed(1)}" y="${(F.z/4.6-4).toFixed(1)}" width="8" height="8" rx="2" fill="#e0a23a" stroke="#7a4a2a" stroke-width="1.6"/><text x="${F===NOOD?(F.x/4.6-6).toFixed(1):S(F.x)}" y="${(F.z/4.6+(F===SU?13:F===NOOD?3:-7)).toFixed(1)}" text-anchor="${F===NOOD?'end':'middle'}" font-family="Jua,sans-serif" font-size="9" fill="#2b1d12" stroke="#fffaf1" stroke-width="3" paint-order="stroke">${n}</text></g>`).join('')}
  <g transform="translate(${S(pl.x)},${S(pl.z)}) rotate(${(-pl.head*180/Math.PI+180).toFixed(0)})"><path d="M0-7 5 5 0 2-5 5z" fill="#2f7f86" stroke="#fff" stroke-width="1.4"/></g></svg>
- <div class="mapgo"><button data-go="market">담양 장터</button><button data-go="gun">담양군청</button><button data-go="tower">전망대</button><button data-go="suman">메타프로방스 카페거리</button><button data-go="halls">상생 판매관</button><button data-go="shops">골목상권</button><button data-go="resort">담양 리조트</button><button data-go="pg">패러글라이딩 활공장</button><button data-go="land">패러글라이딩 착륙장</button><button data-go="lettuce">딸기 농장</button><button data-go="sled">눈썰매장</button><button data-go="paddy">담양 들녘 논</button>${LM.map(a=>`<button data-go="${a.id}">${esc(a.name)} ${st.stamps[a.id]?'<b>도장 찍음</b>':''}</button>`).join('')}</div>`);
+ <div class="mapgo"><button data-go="market">담양 죽물시장</button><button data-go="gun">담양군청</button><button data-go="tower">전망대</button><button data-go="suman">메타프로방스 카페거리</button><button data-go="halls">상생 판매관</button><button data-go="noodle">국수거리</button><button data-go="shops">골목상권</button><button data-go="resort">담양 리조트</button><button data-go="pg">패러글라이딩 활공장</button><button data-go="land">패러글라이딩 착륙장</button><button data-go="lettuce">딸기 농장</button><button data-go="sled">눈썰매장</button><button data-go="paddy">담양 들녘 논</button>${LM.map(a=>`<button data-go="${a.id}">${esc(a.name)} ${st.stamps[a.id]?'<b>도장 찍음</b>':''}</button>`).join('')}</div>`);
  panel.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{closeSheet();goTo(b.dataset.go)})}
 $('#where').onclick=()=>toast(`지금 위치: ${area||'담양'} (${Math.round(pl.x)}, ${Math.round(pl.z)})`,3500);$('#mapBtn').onclick=openMap;$('#bookBtn').onclick=openBook;$('#coinBtn').onclick=openBag;$('#hiBtn').onclick=wave;$('#fishBtn').onclick=fishStart;$('#pgBtn').onclick=pgStart;$('#fhq').onclick=fishEnd;$('#sitBtn').onclick=sitToggle;
-$('#timeBtn').onclick=()=>{todI=(todI+1)%TODS.length;$('#timeBtn').textContent=TODS[todI][0];const tn=TODS[todI][0];if(tn==='새벽')toast('새벽이에요. 명옥헌 연못에 물안개가 피어요',2600);if(tn==='밤')toast('밤이에요. 은행나무 소원등이 환하게 빛나요',2600)};
+$('#timeBtn').onclick=()=>{todI=(todI+1)%TODS.length;$('#timeBtn').textContent=TODS[todI][0];const tn=TODS[todI][0];if(tn==='새벽')toast('새벽이에요. 명옥헌 연못에 물안개가 피어요',2600);if(tn==='밤')toast('밤이에요. 푸조나무 소원등이 환하게 빛나요',2600)};
 $('#ride').onclick=()=>setRide(!pl.riding);
 let near=null;$('#act').onclick=()=>near&&near.fn();
 const refreshBeacons=()=>LM.forEach(a=>{a.beacon.material.color.set(st.stamps[a.id]?0x9fd6b0:0xffffff)});
@@ -1550,7 +1610,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  /* 가까운 곳 찾기 */
  if(started&&!tour){let best=null,bd=1e9;for(const s of spots){const d=Math.hypot(s.x-pl.x,s.z-pl.z);if(d<s.r&&d<bd){bd=d;best=s}}
   if(best!==near){near=best;const b=$('#act');if(best){b.hidden=false;b.textContent=best.label;b.style.animation='none';void b.offsetWidth;b.style.animation=''}else b.hidden=true}
-  let ar=Math.hypot(pl.x,pl.z)<40?'담양 장터':Math.abs(pl.x)<46&&pl.z>36&&pl.z<120?'가게 거리':Math.hypot(pl.x,pl.z-134)<30?'담양군청':Math.hypot(pl.x,pl.z)<64?'담양 장터':'';for(const a of LM){const d=Math.hypot(pl.x-a.pos[0],pl.z-a.pos[1]);if(d<a.r+(a.xr||26))ar=a.name}if(wd(SERYW,pl.x,pl.z)<SERYW.r+15)ar='명옥헌 배롱나무 둘레길';if(!ar&&Math.abs(pl.x-PADDY.x)<24&&Math.abs(pl.z-PADDY.z)<22)ar='담양 들녘';if(!ar){const r=rivD(pl.x,pl.z);if(r.d<r.W+14)ar=pl.z>180?'증암천':'영산강'}{const[u,v]=slUV(pl.x,pl.z);if(u>-30&&u<SL.len+12&&Math.abs(v)<26)ar='담양 눈썰매장'}if((!ar||ar==='영산강')&&PATHS[WALK_J].some(q=>Math.hypot(q.x-pl.x,q.z-pl.z)<9))ar='담양호 용마루길';if(Math.hypot(pl.x-TW.x,pl.z-TW.z)<14)ar='담양 전망대';if(Math.hypot(pl.x-LAND.x,pl.z-LAND.z)<14)ar='패러글라이딩 착륙장';if(Math.hypot(pl.x-LNCH.x,pl.z-LNCH.z)<14)ar='패러글라이딩 활공장';if(Math.hypot(pl.x-RES.x,pl.z-RES.z)<38)ar='담양 리조트';if(Math.hypot(pl.x-HALL.x,pl.z-HALL.z)<38)ar='협동조합 상생 판매관';if(SU.cafes.some(c=>Math.hypot(pl.x-c.x,pl.z-c.z)<15))ar='메타프로방스 카페거리';if(Math.hypot(pl.x-LET.x,pl.z-LET.z)<24)ar='딸기 농장';if(!ar)ar='들길';if(IN.on)ar=IN.s.name;
+  let ar=Math.hypot(pl.x,pl.z)<40?'담양 죽물시장':Math.abs(pl.x)<46&&pl.z>36&&pl.z<120?'가게 거리':Math.hypot(pl.x,pl.z-134)<30?'담양군청':Math.hypot(pl.x,pl.z)<64?'담양 죽물시장':'';for(const a of LM){const d=Math.hypot(pl.x-a.pos[0],pl.z-a.pos[1]);if(d<a.r+(a.xr||26))ar=a.name}if(wd(SERYW,pl.x,pl.z)<SERYW.r+15)ar='명옥헌 배롱나무 둘레길';if(pl.z<-56&&pl.z>-75&&pl.x>-16&&pl.x<44)ar='담양 국수거리';if(!ar&&Math.abs(pl.x-PADDY.x)<24&&Math.abs(pl.z-PADDY.z)<22)ar='담양 들녘';if(!ar){const r=rivD(pl.x,pl.z);if(r.d<r.W+14)ar=pl.z>180?'증암천':'영산강'}{const[u,v]=slUV(pl.x,pl.z);if(u>-30&&u<SL.len+12&&Math.abs(v)<26)ar='담양 눈썰매장'}if((!ar||ar==='영산강')&&PATHS[WALK_J].some(q=>Math.hypot(q.x-pl.x,q.z-pl.z)<9))ar='담양호 용마루길';if(Math.hypot(pl.x-TW.x,pl.z-TW.z)<14)ar='담양 전망대';if(Math.hypot(pl.x-LAND.x,pl.z-LAND.z)<14)ar='패러글라이딩 착륙장';if(Math.hypot(pl.x-LNCH.x,pl.z-LNCH.z)<14)ar='패러글라이딩 활공장';if(Math.hypot(pl.x-RES.x,pl.z-RES.z)<38)ar='담양 리조트';if(Math.hypot(pl.x-HALL.x,pl.z-HALL.z)<38)ar='협동조합 상생 판매관';if(SU.cafes.some(c=>Math.hypot(pl.x-c.x,pl.z-c.z)<15))ar='메타프로방스 카페거리';if(Math.hypot(pl.x-LET.x,pl.z-LET.z)<24)ar='딸기 농장';if(!ar)ar='들길';if(IN.on)ar=IN.s.name;
   if(ar!==area){const prev=area;area=ar;$('#where').textContent=ar;if(prev&&L&&LM.some(a=>a.name===ar)){toast(ar+'에 도착했어요');sfx(700,.3,'triangle',.12,1.3)}}}
  const pu=.75+Math.sin(T*3)*.2;for(const m of rings){m.material.opacity=pu*.8;const s=1+Math.sin(T*3)*.07;m.scale.set(s,1,s)}
  for(const b of beacons){const d=Math.hypot(camera.position.x-b.position.x,camera.position.z-b.position.z);b.material.opacity=started?sstep(34,70,d):0}
@@ -1560,14 +1620,14 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  renderer.render(scene,camera)}
 
 fontOK.then(()=>{
- terrain=buildTerrain();buildPaths();buildRivers();buildPaddy();buildSled();buildBoardwalk();buildTower();buildMarket();buildVillage();buildJeokbyeok();buildSoswae();buildJuknok();buildSeryangji();buildGeumseong();buildGwanbang();buildMeta();buildFarms();buildLanding();buildCable();buildResort();buildSledKids();buildCafeStreet();buildHalls();buildSee();buildWeather();buildBus();scatter();buildAnimals();window.__dbg_b=buildBenches();window.__dbg_l=buildLamps();refreshBeacons();
+ terrain=buildTerrain();buildPaths();buildRivers();buildPaddy();buildSled();buildBoardwalk();buildTower();buildMarket();buildVillage();buildJeokbyeok();buildSoswae();buildJuknok();buildSeryangji();buildGeumseong();buildGwanbang();buildNoodle();buildMeta();buildFarms();buildLanding();buildCable();buildResort();buildSledKids();buildCafeStreet();buildHalls();buildSee();buildWeather();buildBus();scatter();buildAnimals();window.__dbg_b=buildBenches();window.__dbg_l=buildLamps();refreshBeacons();
  applyEnv(1);new ResizeObserver(resize).observe(app);resize();
  pl.y=groundY(pl.x,pl.z);me.root.position.set(pl.x,pl.y,pl.z);
  if(st.bike){$('#ride').hidden=false;bike.g.visible=true;bike.g.position.set(8.5,0,50.5);bike.g.rotation.set(0,2.4,parkTilt());$('#ride').textContent=veh.name+' 타기'}
  window.__ok=true;requestAnimationFrame(t=>{last=t;frame(t);$('#loading').classList.add('off')});
  $('#introGo').onclick=()=>{started=true;$('#intro').classList.add('off');['#hud','#joy','#side','#tip'].forEach(s=>$(s).hidden=false);camYaw=Math.PI;updateCam(1,true);sfx(523,.3,'triangle',.14);setTimeout(()=>$('#tip').style.opacity=0,7000);
   if(!st.seen){st.seen=true;save();setTimeout(()=>toast('문 옆 대여소에서 탈것을 골라 보세요',3200),1200)}};
- window.__dbg={farmGame,busRoute,liveWx,colliders,SU,HALL,openInfo,get sun(){return sun},get hemi(){return hemi},scene,WX,setWx,CB,cableGo,LNCH,LAND,LM,PG,pgStart,pgSpot,openBoat,BOAT,RES,openResort,BJ,bungee,me,FS,fishStart,fishPress,fishEnd,fishSpot,SAYS,get ANIM(){return ANIM},brY,surfY,towerGo,TW,wave,sitToggle,sit,SIT,get benches(){return window.__dbg_b},PATHS,blocked,groundY,startSled,SLED,SL,slXZ,MOBILE,BRG,RIV,PADDY,gh,pathD,rivD,openWish,env,openTree,enterShop,leaveShop,openItem,openBag,IN,COUNTY,startTour,openBus,get tour(){return tour},pickVeh,pl,goTo,setRide,rentBike,L,openStall,openLandmark,openBook,openMap,renderer,st,setT:i=>{todI=i},cam:(y,p)=>{camYaw=y;if(p!=null)camPitch=p;dragT=99}};
+ window.__dbg={warp,farmGame,busRoute,liveWx,colliders,SU,HALL,openInfo,get sun(){return sun},get hemi(){return hemi},scene,WX,setWx,CB,cableGo,LNCH,LAND,LM,PG,pgStart,pgSpot,openBoat,BOAT,RES,openResort,BJ,bungee,me,FS,fishStart,fishPress,fishEnd,fishSpot,SAYS,get ANIM(){return ANIM},brY,surfY,towerGo,TW,wave,sitToggle,sit,SIT,get benches(){return window.__dbg_b},PATHS,blocked,groundY,startSled,SLED,SL,slXZ,MOBILE,BRG,RIV,PADDY,gh,pathD,rivD,openWish,env,openTree,enterShop,leaveShop,openItem,openBag,IN,COUNTY,startTour,openBus,get tour(){return tour},pickVeh,pl,goTo,setRide,rentBike,L,openStall,openLandmark,openBook,openMap,renderer,st,setT:i=>{todI=i},cam:(y,p)=>{camYaw=y;if(p!=null)camPitch=p;dragT=99}};
 }).catch(e=>{console.error(e);$('#loading').textContent='마을을 짓다가 문제가 생겼어요. 새로고침해 주세요'});
 </script>
 </body>
